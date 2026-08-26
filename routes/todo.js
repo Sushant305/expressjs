@@ -3,11 +3,24 @@ const { todo } = require("../Data/todo.json");
 const router = express.Router();
 
 /*
- * method = GET
- * description = get the information of all the todolist
- * route = /users
- * access = public
- * parameters = none
+ *=================
+ * method : GET
+ * description : get all the task from the todo
+ * route : /todo
+ * access : public
+ *
+ *
+ * PARAMETERS : none
+ *
+ * REQUEST BODY : None
+ *
+ * Success Status Code :
+ * status code = 200 OK
+ *
+ * ERROR RESPONSE :
+ * NONE
+ *
+ * ===================
  */
 router.get("/", (req, res) => {
   res.status(200).json({
@@ -17,11 +30,24 @@ router.get("/", (req, res) => {
 });
 
 /*
- * method = GET
- * description = get the task by using the id
- * route = /todo/:id
- * access = public
- * parameters = id
+ *=================
+ * method : GET
+ * description : get  the task by using the id 
+ * route : /todo/:id
+ * access : public
+ *
+ *
+ * PARAMETERS : id
+ *
+ * REQUEST BODY : id
+ *
+ * Success Status Code :
+ * status code = 200 OK
+ *
+ * ERROR RESPONSE :
+ * Task not found
+ *
+ * ===================
  */
 router.get("/:id", (req, res) => {
   const { id } = req.params;
@@ -41,15 +67,38 @@ router.get("/:id", (req, res) => {
 /*
  * method = POST
  * description = add the new task in the todolist
- * route = /todo
+ * ENDPOINT = /todo
  * access = public
- * parameters = none
+ * 
+ * PARAMETER = none
+ * 
+ * REQUEST BODY = 
+ *  {
+ *   "id": 1,
+ *   "task": "Learn Express",
+ *   "complete": false
+ * }
+ * 
+ * REQUEST FIELDS = 
+ * -id ,-task, Complete
+ * 
+ * Success Status Code :
+ * status code = 201 created 
+ * 
+ * ERROR RESPONSE :
+ * 404 bad response 
+ * 409 conflict 
+ * 
+ * ID STRATEGY:
+ * Each task must have a unique numeric ID.
+ * The API checks existing tasks to prevent duplicate IDs.
+ * 
  */
 router.post("/", (req, res) => {
   const { id, task, complete } = req.body;
 
-  if (!id || !task || !complete === undefined) {
-    return res.status(404).json({
+  if (!id || !task || complete === undefined) {
+    return res.status(400).json({
       success: false,
       message: `plz provide all the required fields`,
     });
@@ -57,7 +106,7 @@ router.post("/", (req, res) => {
 
   const Task = todo.find((elem) => elem.id === Number(id));
   if (Task) {
-    return res.status(404).json({
+    return res.status(409).json({
       success: false,
       message: `This task is already exist ${id}`,
     });
@@ -76,9 +125,31 @@ router.post("/", (req, res) => {
 /*
  * method = PUT
  * description = update the task in the todo list
- * route = /todo/:id
+ * ENDPOINT  = /todo/:id
  * access = public
- * parameters = id
+ * 
+ * 
+ * PARAMETER = id
+ * 
+ * REQUEST BODY EXAMPLE = 
+ * {
+ *   "id":2
+ *   "task": "Learn Express",
+ *   "complete": true
+ * }
+ * 
+ * Success Status Code :
+ * status code = 200 created 
+ * 
+ * ERROR RESPONSE :
+ * 404 bad response 
+ * 
+ * 
+ * UPDATE STRATEGY :
+ * map() is use to create an update array 
+ * the matching task is update and other task 
+ * remain unchanged 
+ * 
  */
 router.put("/:id", (req, res) => {
   const { id } = req.params;
@@ -99,7 +170,7 @@ router.put("/:id", (req, res) => {
       return elem;
     }
   });
-  return res.status(201).json({
+  return res.status(200).json({
     success: true,
     message: `Task updated successfully`,
     data: updateTask,
@@ -111,7 +182,22 @@ router.put("/:id", (req, res) => {
  * description = Delete the task in the todo list
  * route = /todo/:id
  * access = public
- * parameters = id
+ * 
+ * PARAMETER  = id (Numeric id of the task to delete )
+ * 
+ * REQUEST BODY:
+ * NONE 
+ * 
+ * SUCCESS RESPONSE :
+ * status code :200 Ok
+ * 
+ * ERROR RESPONSE :
+ * 404 NOT FOUND - task is not found 
+ * 
+ * DELETE STARAEGY :
+ * findIndex() finds the task position.
+ * splice() removes the task from the array.
+ * 
  */
 router.delete("/:id", (req, res) => {
   const { id } = req.params;
@@ -127,9 +213,9 @@ router.delete("/:id", (req, res) => {
   const index = todo.findIndex((elem) => elem.id === Number(id));
   todo.splice(index, 1);
 
-  return res.status(201).json({
+  return res.status(200).json({
     success: true,
-    message: `Task updated successfully`,
+    message: `Task deleted successfully`,
     data: todo,
   });
 });
